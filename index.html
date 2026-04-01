@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>StrongHer — 12-Week Strength Program</title>
+  <style>
+    :root {
+      --bg: #0d0d14;
+      --card: #16161f;
+      --card2: #1e1e2e;
+      --border: #2a2a3d;
+      --primary: #a855f7;
+      --primary2: #ec4899;
+      --grad: linear-gradient(135deg, #a855f7, #ec4899);
+      --grad2: linear-gradient(135deg, #7c3aed, #db2777);
+      --text: #f0f0f8;
+      --muted: #8888aa;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    #app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ---- SCREENS ---- */
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .screen.active { display: flex; }
+
+    /* ---- SCROLLBAR ---- */
+    .screen::-webkit-scrollbar { width: 4px; }
+    .screen::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ---- BUTTONS ---- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: var(--radius);
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-secondary {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-icon {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 0;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 16px;
+    }
+    .btn-danger { background: #3d1111; color: var(--red); border: 1px solid #5a1a1a; }
+
+    /* ---- CARDS ---- */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card + .card { margin-top: 12px; }
+
+    /* ---- BADGE ---- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-purple { background: #2d1a4a; color: var(--primary); }
+    .badge-pink { background: #3d1a2e; color: var(--primary2); }
+    .badge-green { background: #0f2d1a; color: var(--green); }
+    .badge-amber { background: #2d1f0a; color: var(--amber); }
+
+    /* ---- PROGRESS BAR ---- */
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--grad);
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    /* ============================================
+       WELCOME SCREEN
+    ============================================ */
+    #screen-welcome {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-bg {
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(168,85,247,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .welcome-logo {
+      width: 80px;
+      height: 80px;
+      background: var(--grad);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 60px rgba(168,85,247,0.4);
+    }
+    .welcome-title {
+      font-size: 36px;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    .welcome-sub {
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 48px;
+      line-height: 1.6;
+    }
+    .welcome-features {
+      text-align: left;
+      margin-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .welcome-feature {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+    .welcome-feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .welcome-feature strong { color: var(--text); display: block; font-size: 15px; }
+
+    /* ============================================
+       SETUP SCREEN
+    ============================================ */
+    #screen-setup {
+      padding: 0;
+    }
+    .setup-header {
+      padding: 56px 24px 24px;
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+    .setup-step-indicator {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+    .step-dot {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+    .step-dot.active { background: var(--grad); background: linear-gradient(90deg, #a855f7, #ec4899); }
+    .step-dot.done { background: var(--primary); }
+    .setup-title { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+    .setup-subtitle { color: var(--muted); font-size: 15px; }
+    .setup-content {
+      padding: 8px 24px 32px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .name-input {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 18px;
+      padding: 16px 20px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .name-input:focus { border-color: var(--primary); }
+    .name-input::placeholder { color: var(--muted); }
+
+    .option-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .option-card:active { transform: scale(0.99); }
+    .option-card.selected {
+      border-color: var(--primary);
+      background: #1e1429;
+    }
+    .option-card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--card2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .option-card.selected .option-card-icon {
+      background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(236,72,153,0.3));
+    }
+    .option-card-text { flex: 1; }
+    .option-card-label { font-weight: 600; font-size: 16px; margin-bottom: 2px; }
+    .option-card-desc { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .option-card-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .option-card.selected .option-card-check {
+      background: var(--grad);
+      border-color: transparent;
+      color: white;
+    }
+
+    .setup-footer {
+      padding: 16px 24px 32px;
+      display: flex;
+      gap: 12px;
+    }
+
+    /* ============================================
+       GENERATING SCREEN
+    ============================================ */
+    #screen-generating {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 32px;
+    }
+    .generating-spinner {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      animation: spin 1s linear infinite;
+      margin: 0 auto 32px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .generating-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .generating-sub { color: var(--muted); }
+
+    /* ============================================
+       HOME SCREEN
+    ============================================ */
+    #screen-home {
+      padding: 0;
+    }
+    .home-header {
+      padding: 56px 20px 20px;
+      background: var(--bg);
+    }
+    .home-greeting { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+    .home-name { font-size: 28px; font-weight: 800; }
+    .home-sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    .home-content { padding: 0 20px 100px; }
+
+    .week-banner {
+      background: var(--grad2);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .week-banner::after {
+      content: '';
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }
+    .week-banner-label { font-size: 13px; opacity: 0.8; margin-bottom: 4px; font-weight: 500; }
+    .week-banner-week { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .week-banner-phase { font-size: 13px; opacity: 0.8; }
+    .week-banner-progress { margin-top: 14px; }
+    .week-banner-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+      opacity: 0.8;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 18px; font-weight: 700; }
+    .section-link { font-size: 14px; color: var(--primary); font-weight: 600; background: none; border: none; cursor: pointer; }
+
+    .today-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .today-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .today-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .today-meta { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+    .today-exercises { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .today-ex-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .today-ex-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .rest-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .rest-icon { font-size: 48px; margin-bottom: 12px; }
+    .rest-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .rest-sub { color: var(--muted); font-size: 14px; }
+
+    .week-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .week-day-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .week-day-cell.rest { background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+    .week-day-cell.workout { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+    .week-day-cell.done { background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(236,72,153,0.3)); border: 1px solid var(--primary); color: var(--primary); }
+    .week-day-cell.today { border-color: var(--primary2); box-shadow: 0 0 0 2px rgba(236,72,153,0.3); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .stat-value { font-size: 28px; font-weight: 800; margin-bottom: 2px; }
+    .stat-label { font-size: 13px; color: var(--muted); }
+    .stat-value.purple { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    /* ============================================
+       NAV BAR
+    ============================================ */
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(13,13,20,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: none;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 100;
+    }
+    .nav-bar.visible { display: flex; }
+    .nav-items {
+      display: flex;
+      width: 100%;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 0;
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.15s;
+    }
+    .nav-item-icon { font-size: 22px; }
+    .nav-item-label { font-size: 10px; color: var(--muted); font-weight: 600; transition: color 0.15s; }
+    .nav-item.active .nav-item-label { color: var(--primary); }
+
+    /* ============================================
+       PROGRAM SCREEN (12-week calendar)
+    ============================================ */
+    #screen-program {
+      padding: 0;
+    }
+    .screen-header {
+      padding: 56px 20px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .screen-header-title { font-size: 24px; font-weight: 800; }
+    .screen-header-sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+    .program-content { padding: 16px 20px 100px; }
+
+    .week-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .week-row.current-week { border-color: var(--primary); }
+    .week-row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .week-row-left { display: flex; align-items: center; gap: 12px; }
+    .week-row-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .week-row.current-week .week-row-num { background: var(--grad); border-color: transparent; color: white; }
+    .week-row-label { font-weight: 600; font-size: 15px; }
+    .week-row-phase { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .week-row-right { display: flex; align-items: center; gap: 8px; }
+    .week-row-chevron { color: var(--muted); font-size: 18px; transition: transform 0.2s; }
+    .week-row.expanded .week-row-chevron { transform: rotate(180deg); }
+
+    .week-row-days {
+      display: none;
+      padding: 0 12px 12px;
+      gap: 8px;
+      flex-direction: column;
+    }
+    .week-row.expanded .week-row-days { display: flex; }
+
+    .day-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .day-row:active { transform: scale(0.99); }
+    .day-row.done { border-color: rgba(168,85,247,0.4); }
+    .day-row-left { display: flex; align-items: center; gap: 10px; }
+    .day-row-num { font-size: 13px; color: var(--muted); font-weight: 600; width: 32px; }
+    .day-row-info {}
+    .day-row-name { font-weight: 600; font-size: 14px; }
+    .day-row-meta { font-size: 12px; color: var(--muted); }
+    .day-row-right {}
+    .day-row-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .day-row.done .day-row-check { background: var(--grad); border-color: transparent; color: white; }
+    .day-row.rest-day { opacity: 0.5; cursor: default; }
+
+    /* ============================================
+       WORKOUT SCREEN
+    ============================================ */
+    #screen-workout {
+      padding: 0;
+    }
+    .workout-header {
+      padding: 56px 20px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .workout-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .workout-back {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 15px;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 0;
+    }
+    .workout-title { font-size: 22px; font-weight: 800; margin-bottom: 2px; }
+    .workout-meta { font-size: 14px; color: var(--muted); }
+    .workout-phase-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .workout-content { padding: 16px 20px 120px; }
+
+    .exercise-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .exercise-card.completed { border-color: rgba(34,197,94,0.4); }
+    .exercise-header {
+      padding: 16px 16px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .exercise-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .exercise-info { flex: 1; }
+    .exercise-name { font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+    .exercise-muscles { font-size: 12px; color: var(--muted); }
+    .exercise-prescription {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .exercise-cue {
+      margin: 0 16px 12px;
+      padding: 10px 12px;
+      background: var(--card2);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      display: none;
+    }
+    .exercise-cue.visible { display: block; }
+    .exercise-cue-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0 16px 0 56px;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .sets-container { padding: 0 16px 16px; }
+    .sets-header {
+      display: grid;
+      grid-template-columns: 40px 1fr 1fr 40px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .sets-col-label { font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; text-transform: uppercase; }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 1fr 40px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .set-num {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .set-input {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 4px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+    .set-input:focus { border-color: var(--primary); }
+    .set-input::-webkit-inner-spin-button, .set-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .set-done-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--muted);
+      margin: 0 auto;
+    }
+    .set-done-btn.done { background: var(--green); border-color: var(--green); color: white; }
+
+    .workout-complete-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: rgba(13,13,20,0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      z-index: 100;
+      display: none;
+    }
+    .workout-complete-bar.visible { display: block; }
+
+    /* ============================================
+       PROGRESS SCREEN
+    ============================================ */
+    #screen-progress {
+      padding: 0;
+    }
+    .progress-content { padding: 16px 20px 100px; }
+
+    .streak-card {
+      background: var(--grad2);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .streak-icon { font-size: 48px; margin-bottom: 8px; }
+    .streak-count { font-size: 52px; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+    .streak-label { font-size: 16px; opacity: 0.8; }
+
+    .phase-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .phase-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .phase-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .phase-item-name { font-weight: 700; font-size: 16px; }
+    .phase-item-weeks { font-size: 13px; color: var(--muted); }
+    .phase-item-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+
+    .recent-list { display: flex; flex-direction: column; gap: 10px; }
+    .recent-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .recent-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(236,72,153,0.3));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .recent-info { flex: 1; }
+    .recent-name { font-weight: 600; font-size: 14px; }
+    .recent-meta { font-size: 12px; color: var(--muted); }
+    .recent-check { color: var(--green); font-size: 18px; }
+
+    /* ============================================
+       CELEBRATION
+    ============================================ */
+    .celebrate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .celebrate-overlay.visible { display: flex; }
+    .celebrate-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 32px;
+      text-align: center;
+      width: 100%;
+      max-width: 340px;
+    }
+    .celebrate-icon { font-size: 64px; margin-bottom: 16px; }
+    .celebrate-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+    .celebrate-sub { color: var(--muted); margin-bottom: 24px; }
+
+    /* ============================================
+       RESET CONFIRM
+    ============================================ */
+    .reset-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .reset-overlay.visible { display: flex; }
+    .reset-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      text-align: center;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    /* ============================================
+       ANIMATIONS
+    ============================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.3s ease forwards; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ============================================
+       MISC
+    ============================================ */
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .text-muted { color: var(--muted); }
+    .text-center { text-align: center; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-16 { margin-bottom: 16px; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-8 { gap: 8px; }
+    .gap-12 { gap: 12px; }
+    .font-bold { font-weight: 700; }
+    .font-600 { font-weight: 600; }
+    .text-sm { font-size: 14px; }
+    .text-xs { font-size: 12px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ==================== WELCOME ==================== -->
+  <div id="screen-welcome" class="screen active">
+    <div class="welcome-bg"></div>
+    <div class="welcome-logo">💪</div>
+    <div class="welcome-title">StrongHer</div>
+    <div class="welcome-sub">Your personalized 12-week<br>strength training program</div>
+    <div class="welcome-features">
+      <div class="welcome-feature">
+        <div class="welcome-feature-icon">📅</div>
+        <div>
+          <strong>3–6 Days Per Week</strong>
+          Choose your schedule, we build the plan
+        </div>
+      </div>
+      <div class="welcome-feature">
+        <div class="welcome-feature-icon">📈</div>
+        <div>
+          <strong>Progressive Overload</strong>
+          3 phases that build strength week by week
+        </div>
+      </div>
+      <div class="welcome-feature">
+        <div class="welcome-feature-icon">🏆</div>
+        <div>
+          <strong>Proven Exercises</strong>
+          Real lifts with form cues — squats, deadlifts & more
+        </div>
+      </div>
+      <div class="welcome-feature">
+        <div class="welcome-feature-icon">✅</div>
+        <div>
+          <strong>Track Your Progress</strong>
+          Log weights, check off sets, earn your streak
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="App.showSetup()" style="font-size:18px;padding:18px 24px;">
+      Build My Program →
+    </button>
+  </div>
+
+  <!-- ==================== SETUP ==================== -->
+  <div id="screen-setup" class="screen">
+    <div class="setup-header">
+      <div class="setup-step-indicator">
+        <div class="step-dot active" id="dot-0"></div>
+        <div class="step-dot" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+      </div>
+      <div class="setup-title" id="setup-title">What's your name?</div>
+      <div class="setup-subtitle" id="setup-subtitle">We'll personalize your program just for you</div>
+    </div>
+    <div class="setup-content" id="setup-content">
+      <!-- Dynamic content injected by JS -->
+    </div>
+    <div class="setup-footer">
+      <button class="btn btn-secondary" id="setup-back-btn" onclick="App.setupBack()" style="display:none;flex:0 0 auto;width:auto;padding:14px 20px;">‹ Back</button>
+      <button class="btn btn-primary" id="setup-next-btn" onclick="App.setupNext()">Continue →</button>
+    </div>
+  </div>
+
+  <!-- ==================== GENERATING ==================== -->
+  <div id="screen-generating" class="screen">
+    <div class="generating-spinner"></div>
+    <div class="generating-title">Building your program...</div>
+    <div class="generating-sub">Setting up 12 weeks of gains 🔥</div>
+  </div>
+
+  <!-- ==================== HOME ==================== -->
+  <div id="screen-home" class="screen">
+    <div class="home-header">
+      <div class="home-greeting" id="home-greeting">Good morning</div>
+      <div class="home-name" id="home-name">Welcome back!</div>
+      <div class="home-sub" id="home-sub"></div>
+    </div>
+    <div class="home-content">
+      <div class="week-banner" id="week-banner">
+        <div class="week-banner-label">YOU'RE ON</div>
+        <div class="week-banner-week" id="wb-week">Week 1 of 12</div>
+        <div class="week-banner-phase" id="wb-phase">Phase 1: Foundation</div>
+        <div class="week-banner-progress">
+          <div class="week-banner-progress-label">
+            <span>Overall Progress</span>
+            <span id="wb-pct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-fill" id="wb-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Today's Workout</div>
+      </div>
+      <div id="today-container"></div>
+
+      <div class="section-header mt-16">
+        <div class="section-title">This Week</div>
+        <button class="section-link" onclick="App.showProgram()">Full Plan</button>
+      </div>
+      <div class="week-days-grid" id="week-days-grid"></div>
+
+      <div class="section-header mt-16">
+        <div class="section-title">Your Stats</div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROGRAM ==================== -->
+  <div id="screen-program" class="screen">
+    <div class="screen-header">
+      <div class="screen-header-title">12-Week Program</div>
+      <div class="screen-header-sub" id="program-sub">Your full training schedule</div>
+    </div>
+    <div class="program-content" id="program-content"></div>
+  </div>
+
+  <!-- ==================== WORKOUT ==================== -->
+  <div id="screen-workout" class="screen">
+    <div class="workout-header">
+      <div class="workout-header-top">
+        <button class="workout-back" id="workout-back-btn" onclick="App.workoutBack()">‹ Back</button>
+        <div class="badge badge-purple" id="workout-phase-tag">Phase 1</div>
+      </div>
+      <div class="workout-title" id="workout-title">Upper Body A</div>
+      <div class="workout-meta" id="workout-meta">Week 1 · 6 exercises</div>
+    </div>
+    <div class="workout-content" id="workout-content"></div>
+    <div class="workout-complete-bar" id="workout-complete-bar">
+      <button class="btn btn-primary" onclick="App.completeWorkout()" id="complete-btn">
+        Mark Workout Complete ✓
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== PROGRESS ==================== -->
+  <div id="screen-progress" class="screen">
+    <div class="screen-header">
+      <div class="screen-header-title">Progress</div>
+      <div class="screen-header-sub">Track your 12-week journey</div>
+    </div>
+    <div class="progress-content" id="progress-content"></div>
+  </div>
+
+  <!-- ==================== NAV BAR ==================== -->
+  <div class="nav-bar" id="nav-bar">
+    <div class="nav-items">
+      <button class="nav-item active" id="nav-home" onclick="App.showHome()">
+        <div class="nav-item-icon">🏠</div>
+        <div class="nav-item-label">Home</div>
+      </button>
+      <button class="nav-item" id="nav-program" onclick="App.showProgram()">
+        <div class="nav-item-icon">📋</div>
+        <div class="nav-item-label">Program</div>
+      </button>
+      <button class="nav-item" id="nav-progress" onclick="App.showProgress()">
+        <div class="nav-item-icon">📊</div>
+        <div class="nav-item-label">Progress</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CELEBRATION ==================== -->
+  <div class="celebrate-overlay" id="celebrate-overlay">
+    <div class="celebrate-card fade-up">
+      <div class="celebrate-icon" id="celebrate-icon">🎉</div>
+      <div class="celebrate-title" id="celebrate-title">Workout Complete!</div>
+      <div class="celebrate-sub" id="celebrate-sub">You crushed it today!</div>
+      <button class="btn btn-primary" onclick="App.closeCelebrate()">Keep Going 💪</button>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRM ==================== -->
+  <div class="reset-overlay" id="reset-overlay">
+    <div class="reset-card">
+      <div style="font-size:40px;margin-bottom:12px;">⚠️</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:8px;">Reset Program?</div>
+      <div style="color:var(--muted);font-size:14px;margin-bottom:24px;">This will clear all your progress and let you set up a new program. This cannot be undone.</div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn btn-secondary" onclick="App.closeReset()">Cancel</button>
+        <button class="btn btn-danger" onclick="App.confirmReset()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ================================================================
+//  EXERCISE DATABASE
+// ================================================================
+const EX = {
+  // LOWER - Quad dominant
+  backSquat:       { n:'Barbell Back Squat',       m:['Quads','Glutes','Core'],           cue:'Bar on upper traps, chest up, feet shoulder-width. Squat below parallel, drive through heels. Keep knees tracking over toes.' },
+  gobletSquat:     { n:'Goblet Squat',             m:['Quads','Glutes','Core'],           cue:'Hold dumbbell at chest. Squat deep, elbows brush inner knees. Great for building squat mechanics and depth.' },
+  legPress:        { n:'Leg Press',                m:['Quads','Glutes','Hamstrings'],     cue:'Feet hip-width on platform. Lower until knees reach 90°, press through heels. Never lock knees at the top.' },
+  bulgSplit:       { n:'Bulgarian Split Squat',    m:['Quads','Glutes','Hamstrings'],     cue:'Rear foot elevated, front foot forward. Lower until rear knee nearly touches floor. Front shin stays vertical.' },
+  stepUp:          { n:'Step-Up',                  m:['Quads','Glutes'],                  cue:'Drive through the heel of the elevated foot. Fully extend the hip at the top. Control the descent.' },
+  legExt:          { n:'Leg Extension',            m:['Quads'],                           cue:'Sit tall, extend legs fully. Hold 1 second at top. Slow 3-count on the way down for maximum tension.' },
+  frontSquat:      { n:'Front Squat',              m:['Quads','Core','Upper Back'],       cue:'Bar on front deltoids, elbows high. Upright torso is critical. Squat deep, stay tall throughout.' },
+
+  // LOWER - Hip/Posterior
+  deadlift:        { n:'Conventional Deadlift',    m:['Hamstrings','Glutes','Back','Core'], cue:'Bar over mid-foot, hinge at hips, flat back. Brace hard. Push the floor away — don\'t think about pulling up.' },
+  rdl:             { n:'Romanian Deadlift',        m:['Hamstrings','Glutes','Lower Back'],  cue:'Soft knee bend, hinge at hips, bar drags down your shins. Feel the hamstring stretch at the bottom. Squeeze glutes at top.' },
+  hipThrust:       { n:'Hip Thrust',               m:['Glutes','Hamstrings'],               cue:'Bar on hip crease (use pad). Upper back on bench, drive hips up. Squeeze glutes hard at the top. Full extension.' },
+  gluteBridge:     { n:'Glute Bridge',             m:['Glutes','Hamstrings'],               cue:'Feet flat on floor, drive hips up. Squeeze glutes at top for 2 seconds. Great activation before heavier work.' },
+  legCurl:         { n:'Leg Curl',                 m:['Hamstrings'],                        cue:'Curl with full range of motion. Squeeze at peak contraction. 3-second lowering phase builds more strength.' },
+  calfRaise:       { n:'Calf Raise',               m:['Calves'],                            cue:'Full range: stretch at bottom, rise to toes at top. Pause 1 second at the top. Can do seated or standing.' },
+
+  // UPPER - Push (Chest)
+  benchPress:      { n:'Barbell Bench Press',      m:['Chest','Front Delts','Triceps'],  cue:'Feet flat, slight arch, retract shoulder blades. Bar touches lower chest. Drive through bar, not just arms.' },
+  inclineDB:       { n:'Incline DB Press',         m:['Upper Chest','Front Delts','Triceps'], cue:'45° incline, DBs neutral or pronated. Lower to chest level, press up and in. Controls the entire range.' },
+  dbFly:           { n:'Dumbbell Fly',             m:['Chest','Front Delts'],             cue:'Slight elbow bend throughout. Lower until chest fully stretched. Squeeze across the midline as you press back up.' },
+  cableFly:        { n:'Cable Fly',                m:['Chest'],                           cue:'Arms slightly bent, sweep inward and up. Full stretch at the start position. Feel the chest squeeze at finish.' },
+  pushUp:          { n:'Push-Up',                  m:['Chest','Triceps','Core'],          cue:'Plank position, elbows 45° from body. Chest touches floor. Can elevate hands to reduce difficulty.' },
+  dips:            { n:'Dips',                     m:['Chest','Triceps','Front Delts'],   cue:'Lean forward for more chest. Lower until shoulders below elbows. Press through palms. Use assist machine if needed.' },
+
+  // UPPER - Push (Shoulders)
+  ohp:             { n:'Overhead Press',           m:['Front Delts','Lateral Delts','Triceps'], cue:'Bar from shoulders, press overhead. Lock out at top, bar travels slightly back. Brace core throughout.' },
+  dbOhp:           { n:'DB Shoulder Press',        m:['Front Delts','Lateral Delts','Triceps'], cue:'Neutral or pronated grip, press overhead. Easier on shoulder joints than barbell. Control the descent.' },
+  lateralRaise:    { n:'Lateral Raise',            m:['Lateral Delts'],                   cue:'Slight elbow bend, raise to shoulder height. Lead with elbows, not hands. Slow and controlled — no swinging.' },
+  frontRaise:      { n:'Front Raise',              m:['Front Delts'],                     cue:'Lift one or both arms to shoulder height. Keep slight elbow bend. Lower slowly. Don\'t swing your torso.' },
+  facePull:        { n:'Face Pull',                m:['Rear Delts','External Rotators'],  cue:'Pull to face, flare elbows out. External rotate at end position. Excellent for shoulder health and posture.' },
+  rearDelFly:      { n:'Rear Delt Fly',            m:['Rear Delts','Upper Back'],         cue:'Bent over, arms to side. Lead with elbows. Squeeze shoulder blades together at the top.' },
+
+  // UPPER - Pull (Back)
+  bbRow:           { n:'Barbell Row',              m:['Lats','Rhomboids','Biceps'],       cue:'Hip hinge ~45°, row to lower chest/navel. Squeeze shoulder blades at top. 3-second lowering phase is key.' },
+  dbRow:           { n:'Dumbbell Row',             m:['Lats','Rhomboids','Biceps'],       cue:'Brace on bench, row to hip. Elbow stays close to body. Feel the lat stretch at the bottom. Full range.' },
+  latPulldown:     { n:'Lat Pulldown',             m:['Lats','Biceps'],                   cue:'Lean back slightly, pull bar to upper chest. Drive elbows to floor. Slow return — don\'t let the weight yank you.' },
+  cableRow:        { n:'Seated Cable Row',         m:['Lats','Rhomboids','Biceps'],       cue:'Sit tall, pull handle to lower chest. Squeeze shoulder blades at end. Don\'t lean back excessively.' },
+  pullUp:          { n:'Pull-Up / Chin-Up',        m:['Lats','Biceps','Core'],            cue:'Dead hang start, pull chest to bar. Full lockout at bottom. Use assisted machine or bands if needed.' },
+  tBarRow:         { n:'T-Bar Row',                m:['Lats','Rhomboids','Biceps'],       cue:'Chest on pad, squeeze the handle tight. Row weight up, pause at top. One of the best back builders.' },
+
+  // UPPER - Pull (Biceps)
+  bicepCurl:       { n:'Barbell Curl',             m:['Biceps','Brachialis'],             cue:'Full extension at bottom, don\'t swing. Squeeze hard at top. Slow 3-count on the way down.' },
+  dbCurl:          { n:'Dumbbell Curl',            m:['Biceps'],                          cue:'Alternate or together. Supinate (rotate) at the top for full bicep contraction. Don\'t swing.' },
+  hammerCurl:      { n:'Hammer Curl',              m:['Biceps','Brachialis','Forearms'],  cue:'Neutral grip (thumbs up) throughout. Builds the brachialis — adds thickness to upper arm.' },
+  concentrationCurl: { n:'Concentration Curl',    m:['Biceps'],                          cue:'Elbow braced on inner thigh. Pure arm movement, no body swing. Squeeze hard at the top.' },
+
+  // UPPER - Push (Triceps)
+  skullCrusher:    { n:'Skull Crusher',            m:['Triceps'],                         cue:'Bar or EZ bar, lower to forehead (or behind head). Elbows stay pointed up. Press back to full extension.' },
+  triPushdown:     { n:'Tricep Pushdown',          m:['Triceps'],                         cue:'Elbows at sides, push down to full extension. Squeeze hard at bottom. Slow return. Don\'t let elbows flare.' },
+  ohTriExt:        { n:'Overhead Tricep Extension', m:['Triceps (long head)'],            cue:'Arms overhead, lower weight behind head. Great for long head. Keep elbows pointed forward.' },
+
+  // CORE
+  plank:           { n:'Plank',                    m:['Core','Shoulders'],                cue:'Straight line from head to heels. Brace abs like you\'re about to be punched. Breathe steadily.' },
+  deadBug:         { n:'Dead Bug',                 m:['Deep Core'],                       cue:'Low back pressed to floor throughout. Opposite arm and leg lower slowly. Never rush — perfect form only.' },
+  abWheel:         { n:'Ab Wheel Rollout',         m:['Core','Lats'],                     cue:'Start on knees, roll forward until arms are extended. Pull back using your abs. Don\'t let your back sag.' },
+};
+
+// ================================================================
+//  WORKOUT TEMPLATES
+// ================================================================
+// Each workout is an array of exercise IDs with [sets, reps] per phase
+// Format: { exId, phases: [[s,r],[s,r],[s,r]], rest: seconds, note? }
+
+const TEMPLATES = {
+  // ── 3 DAYS / WEEK ── Full Body A / B / C
+  '3': {
+    split: 'Full Body',
+    days: [
+      { name: 'Full Body A', type: 'Full Body', focus: 'Squat & Push Focus' },
+      { name: 'Full Body B', type: 'Full Body', focus: 'Hinge & Pull Focus' },
+      { name: 'Full Body C', type: 'Full Body', focus: 'Volume & Accessory' },
+    ],
+    workouts: [
+      [ // Full Body A
+        { id:'backSquat',    phases:[[3,12],[4,10],[5,6]],  rest:180 },
+        { id:'rdl',          phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'benchPress',   phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'bbRow',        phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'ohp',          phases:[[3,12],[3,10],[3,8]],  rest:90  },
+        { id:'bicepCurl',    phases:[[3,12],[3,12],[3,10]], rest:60  },
+        { id:'triPushdown',  phases:[[3,12],[3,12],[3,10]], rest:60  },
+      ],
+      [ // Full Body B
+        { id:'deadlift',     phases:[[3,8],[4,6],[5,5]],    rest:180 },
+        { id:'legPress',     phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'inclineDB',    phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'latPulldown',  phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'dbOhp',        phases:[[3,12],[3,10],[3,8]],  rest:90  },
+        { id:'hammerCurl',   phases:[[3,12],[3,12],[3,10]], rest:60  },
+        { id:'skullCrusher', phases:[[3,12],[3,12],[3,10]], rest:60  },
+      ],
+      [ // Full Body C
+        { id:'gobletSquat',  phases:[[3,15],[4,12],[4,10]], rest:90  },
+        { id:'hipThrust',    phases:[[3,15],[4,12],[4,10]], rest:90  },
+        { id:'dbFly',        phases:[[3,15],[3,12],[3,12]], rest:75  },
+        { id:'cableRow',     phases:[[3,12],[4,10],[4,10]], rest:90  },
+        { id:'lateralRaise', phases:[[3,15],[3,15],[4,12]], rest:60  },
+        { id:'facePull',     phases:[[3,15],[3,15],[3,15]], rest:60  },
+        { id:'plank',        phases:[[3,45],[3,60],[3,60]], rest:60, note:'seconds' },
+      ],
+    ],
+  },
+
+  // ── 4 DAYS / WEEK ── Upper/Lower
+  '4': {
+    split: 'Upper / Lower',
+    days: [
+      { name: 'Upper A',  type: 'Upper Body', focus: 'Push & Pull Strength' },
+      { name: 'Lower A',  type: 'Lower Body', focus: 'Quad & Glute Focus' },
+      { name: 'Upper B',  type: 'Upper Body', focus: 'Volume & Accessory' },
+      { name: 'Lower B',  type: 'Lower Body', focus: 'Posterior Chain Focus' },
+    ],
+    workouts: [
+      [ // Upper A
+        { id:'benchPress',   phases:[[4,10],[4,8],[5,6]],   rest:180 },
+        { id:'bbRow',        phases:[[4,10],[4,8],[5,6]],   rest:180 },
+        { id:'ohp',          phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'latPulldown',  phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'lateralRaise', phases:[[3,15],[3,15],[4,12]], rest:60  },
+        { id:'bicepCurl',    phases:[[3,12],[3,12],[4,10]], rest:60  },
+        { id:'skullCrusher', phases:[[3,12],[3,12],[4,10]], rest:60  },
+      ],
+      [ // Lower A
+        { id:'backSquat',    phases:[[4,10],[4,8],[5,6]],   rest:180 },
+        { id:'rdl',          phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'legPress',     phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'legCurl',      phases:[[3,12],[3,12],[4,10]], rest:90  },
+        { id:'hipThrust',    phases:[[3,12],[4,10],[4,10]], rest:90  },
+        { id:'calfRaise',    phases:[[4,15],[4,15],[4,12]], rest:60  },
+      ],
+      [ // Upper B
+        { id:'inclineDB',    phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'dbRow',        phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'dbOhp',        phases:[[3,12],[3,10],[3,8]],  rest:90  },
+        { id:'pullUp',       phases:[[3,8],[3,10],[4,8]],   rest:120, note:'use assist if needed' },
+        { id:'facePull',     phases:[[3,15],[3,15],[3,15]], rest:60  },
+        { id:'hammerCurl',   phases:[[3,12],[3,12],[3,12]], rest:60  },
+        { id:'triPushdown',  phases:[[3,12],[3,12],[4,10]], rest:60  },
+      ],
+      [ // Lower B
+        { id:'deadlift',     phases:[[4,8],[4,6],[5,5]],    rest:180 },
+        { id:'bulgSplit',    phases:[[3,10],[3,10],[4,8]],  rest:120, note:'per leg' },
+        { id:'legExt',       phases:[[3,15],[3,12],[4,10]], rest:75  },
+        { id:'legCurl',      phases:[[3,12],[3,12],[4,10]], rest:90  },
+        { id:'gluteBridge',  phases:[[3,15],[3,15],[3,15]], rest:75  },
+        { id:'calfRaise',    phases:[[4,15],[4,15],[4,12]], rest:60  },
+      ],
+    ],
+  },
+
+  // ── 5 DAYS / WEEK ── PPL + Upper/Lower
+  '5': {
+    split: 'Push / Pull / Legs',
+    days: [
+      { name: 'Push',    type: 'Upper Body', focus: 'Chest, Shoulders & Triceps' },
+      { name: 'Pull',    type: 'Upper Body', focus: 'Back & Biceps' },
+      { name: 'Legs',    type: 'Lower Body', focus: 'Quads, Hamstrings & Glutes' },
+      { name: 'Upper',   type: 'Upper Body', focus: 'Full Upper Body Volume' },
+      { name: 'Lower',   type: 'Lower Body', focus: 'Posterior Chain & Accessory' },
+    ],
+    workouts: [
+      [ // Push
+        { id:'benchPress',   phases:[[4,10],[4,8],[5,6]],   rest:180 },
+        { id:'ohp',          phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'inclineDB',    phases:[[3,12],[3,10],[4,8]],  rest:90  },
+        { id:'lateralRaise', phases:[[4,15],[4,15],[4,12]], rest:60  },
+        { id:'dips',         phases:[[3,10],[3,12],[4,10]], rest:90, note:'use assist if needed' },
+        { id:'skullCrusher', phases:[[3,12],[3,12],[3,10]], rest:60  },
+      ],
+      [ // Pull
+        { id:'deadlift',     phases:[[4,6],[4,5],[4,5]],    rest:180 },
+        { id:'bbRow',        phases:[[4,10],[4,8],[4,8]],   rest:120 },
+        { id:'latPulldown',  phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'cableRow',     phases:[[3,12],[3,10],[4,8]],  rest:90  },
+        { id:'facePull',     phases:[[3,15],[3,15],[3,15]], rest:60  },
+        { id:'bicepCurl',    phases:[[3,12],[4,10],[4,10]], rest:60  },
+        { id:'hammerCurl',   phases:[[3,12],[3,12],[3,12]], rest:60  },
+      ],
+      [ // Legs
+        { id:'backSquat',    phases:[[4,10],[4,8],[5,6]],   rest:180 },
+        { id:'rdl',          phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'legPress',     phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'hipThrust',    phases:[[3,12],[4,10],[4,10]], rest:90  },
+        { id:'legCurl',      phases:[[3,12],[3,12],[4,10]], rest:90  },
+        { id:'calfRaise',    phases:[[4,15],[4,15],[4,12]], rest:60  },
+      ],
+      [ // Upper
+        { id:'inclineDB',    phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'pullUp',       phases:[[3,8],[3,10],[4,8]],   rest:120, note:'use assist if needed' },
+        { id:'dbOhp',        phases:[[3,12],[3,10],[3,8]],  rest:90  },
+        { id:'dbRow',        phases:[[3,12],[4,10],[4,8]],  rest:90  },
+        { id:'cableFly',     phases:[[3,15],[3,12],[3,12]], rest:75  },
+        { id:'rearDelFly',   phases:[[3,15],[3,15],[3,15]], rest:60  },
+        { id:'bicepCurl',    phases:[[3,12],[3,12],[3,12]], rest:60  },
+        { id:'triPushdown',  phases:[[3,12],[3,12],[3,12]], rest:60  },
+      ],
+      [ // Lower
+        { id:'frontSquat',   phases:[[3,10],[4,8],[4,6]],   rest:150 },
+        { id:'bulgSplit',     phases:[[3,10],[3,10],[4,8]], rest:120, note:'per leg' },
+        { id:'rdl',          phases:[[3,12],[3,10],[4,8]],  rest:120 },
+        { id:'legExt',       phases:[[3,15],[3,12],[4,10]], rest:75  },
+        { id:'gluteBridge',  phases:[[3,15],[4,12],[4,12]], rest:75  },
+        { id:'calfRaise',    phases:[[4,15],[4,15],[4,12]], rest:60  },
+      ],
+    ],
+  },
+
+  // ── 6 DAYS / WEEK ── PPL x2
+  '6': {
+    split: 'Push / Pull / Legs ×2',
+    days: [
+      { name: 'Push A',  type: 'Upper Body', focus: 'Barbell Chest & Shoulders' },
+      { name: 'Pull A',  type: 'Upper Body', focus: 'Heavy Back & Biceps' },
+      { name: 'Legs A',  type: 'Lower Body', focus: 'Squat Strength Focus' },
+      { name: 'Push B',  type: 'Upper Body', focus: 'Dumbbell & Volume' },
+      { name: 'Pull B',  type: 'Upper Body', focus: 'Deadlift & Back Volume' },
+      { name: 'Legs B',  type: 'Lower Body', focus: 'Posterior Chain & Accessory' },
+    ],
+    workouts: [
+      [ // Push A
+        { id:'benchPress',   phases:[[4,10],[5,8],[5,6]],   rest:180 },
+        { id:'ohp',          phases:[[4,10],[4,8],[5,6]],   rest:150 },
+        { id:'inclineDB',    phases:[[3,12],[4,10],[4,8]],  rest:90  },
+        { id:'lateralRaise', phases:[[4,15],[4,15],[4,12]], rest:60  },
+        { id:'dips',         phases:[[3,10],[4,10],[4,10]], rest:90, note:'use assist if needed' },
+        { id:'skullCrusher', phases:[[3,12],[3,12],[4,10]], rest:60  },
+      ],
+      [ // Pull A
+        { id:'bbRow',        phases:[[4,10],[5,8],[5,6]],   rest:180 },
+        { id:'latPulldown',  phases:[[4,10],[4,8],[4,8]],   rest:120 },
+        { id:'cableRow',     phases:[[3,12],[4,10],[4,8]],  rest:90  },
+        { id:'facePull',     phases:[[3,15],[3,15],[3,15]], rest:60  },
+        { id:'bicepCurl',    phases:[[4,12],[4,10],[4,10]], rest:60  },
+        { id:'hammerCurl',   phases:[[3,12],[3,12],[3,12]], rest:60  },
+      ],
+      [ // Legs A
+        { id:'backSquat',    phases:[[4,10],[5,8],[5,6]],   rest:180 },
+        { id:'rdl',          phases:[[4,10],[4,8],[4,8]],   rest:150 },
+        { id:'legPress',     phases:[[3,12],[4,10],[4,8]],  rest:120 },
+        { id:'hipThrust',    phases:[[3,12],[4,10],[4,10]], rest:90  },
+        { id:'legCurl',      phases:[[3,12],[4,12],[4,10]], rest:90  },
+        { id:'calfRaise',    phases:[[4,15],[4,15],[4,12]], rest:60  },
+      ],
+      [ // Push B
+        { id:'inclineDB',    phases:[[4,12],[4,10],[4,8]],  rest:120 },
+        { id:'dbOhp',        phases:[[4,12],[4,10],[4,8]],  rest:120 },
+        { id:'cableFly',     phases:[[3,15],[3,12],[3,12]], rest:75  },
+        { id:'lateralRaise', phases:[[4,15],[4,15],[4,12]], rest:60  },
+        { id:'frontRaise',   phases:[[3,12],[3,12],[3,12]], rest:60  },
+        { id:'triPushdown',  phases:[[4,12],[4,12],[4,10]], rest:60  },
+        { id:'ohTriExt',     phases:[[3,12],[3,12],[3,10]], rest:60  },
+      ],
+      [ // Pull B
+        { id:'deadlift',     phases:[[4,6],[5,5],[5,5]],    rest:180 },
+        { id:'pullUp',       phases:[[3,8],[4,8],[4,8]],    rest:120, note:'use assist if needed' },
+        { id:'dbRow',        phases:[[3,12],[4,10],[4,8]],  rest:90  },
+        { id:'rearDelFly',   phases:[[3,15],[4,15],[4,12]], rest:60  },
+        { id:'dbCurl',       phases:[[3,12],[4,10],[4,10]], rest:60  },
+        { id:'concentrationCurl', phases:[[3,12],[3,12],[3,10]], rest:60 },
+      ],
+      [ // Legs B
+        { id:'frontSquat',   phases:[[4,10],[4,8],[4,6]],   rest:150 },
+        { id:'bulgSplit',    phases:[[3,10],[4,10],[4,8]],  rest:120, note:'per leg' },
+        { id:'legExt',       phases:[[4,15],[4,12],[4,10]], rest:75  },
+        { id:'legCurl',      phases:[[4,12],[4,12],[4,10]], rest:90  },
+        { id:'gluteBridge',  phases:[[4,15],[4,12],[4,12]], rest:75  },
+        { id:'stepUp',       phases:[[3,12],[3,12],[3,10]], rest:75, note:'per leg' },
+        { id:'calfRaise',    phases:[[4,15],[4,15],[4,12]], rest:60  },
+      ],
+    ],
+  },
+};
+
+const PHASES = [
+  { name: 'Foundation', weeks: '1–4',  sets: '3×12',  desc: 'Master movement patterns, build work capacity, establish your baseline.' },
+  { name: 'Build',      weeks: '5–8',  sets: '4×10',  desc: 'Increase volume and weight. Push harder each week with progressive overload.' },
+  { name: 'Peak',       weeks: '9–12', sets: '4–5×6', desc: 'Heavier loads, lower reps. This is where strength really gets built.' },
+];
+
+function getPhase(week) { // week 1-12
+  if (week <= 4) return 0;
+  if (week <= 8) return 1;
+  return 2;
+}
+
+// ================================================================
+//  APP STATE
+// ================================================================
+const STORAGE_KEY = 'strongher_v2';
+
+let state = {
+  name: '',
+  daysPerWeek: 4,
+  level: 'intermediate',
+  equipment: 'full',
+  currentWeek: 1,
+  setupDone: false,
+  completed: {},  // key: "w{week}d{dayIndex}" → { done: true, weights: {exId: [w,w,w]}, setsLogged: {exId: [true,true,true]} }
+  streak: 0,
+  lastWorkoutDate: null,
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { state = { ...state, ...JSON.parse(raw) }; } catch(e) {}
+  }
+}
+
+// ================================================================
+//  HELPERS
+// ================================================================
+function getWorkoutKey(week, dayIdx) { return `w${week}d${dayIdx}`; }
+
+function getTemplate() { return TEMPLATES[String(state.daysPerWeek)]; }
+
+function getWeekSchedule(week) {
+  const tpl = getTemplate();
+  const phase = getPhase(week);
+  const schedule = [];
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const workoutDays = getWorkoutDays(state.daysPerWeek);
+  for (let i = 0; i < 7; i++) {
+    const wdIdx = workoutDays.indexOf(i);
+    if (wdIdx !== -1) {
+      schedule.push({
+        dayLabel: days[i],
+        workout: tpl.days[wdIdx % tpl.days.length],
+        workoutIdx: wdIdx % tpl.days.length,
+        dayIdx: wdIdx,
+        isRest: false,
+      });
+    } else {
+      schedule.push({ dayLabel: days[i], isRest: true });
+    }
+  }
+  return schedule;
+}
+
+function getWorkoutDays(count) {
+  const maps = {
+    3: [0, 2, 4],           // Mon Wed Fri
+    4: [0, 1, 3, 4],        // Mon Tue Thu Fri
+    5: [0, 1, 2, 4, 5],     // Mon Tue Wed Fri Sat
+    6: [0, 1, 2, 3, 4, 5],  // Mon-Sat
+  };
+  return maps[count] || [0,2,4];
+}
+
+function getTodayDayOfWeek() {
+  const d = new Date().getDay();
+  return d === 0 ? 6 : d - 1; // 0=Mon...6=Sun
+}
+
+function getTotalWorkouts() {
+  return 12 * state.daysPerWeek;
+}
+
+function getCompletedCount() {
+  return Object.values(state.completed).filter(v => v.done).length;
+}
+
+function isWorkoutDone(week, dayIdx) {
+  const key = getWorkoutKey(week, dayIdx);
+  return state.completed[key] && state.completed[key].done;
+}
+
+function greet() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function getSetsReps(exercise, phase) {
+  const [sets, reps] = exercise.phases[phase];
+  return { sets, reps };
+}
+
+function formatSetsReps(exercise, phase) {
+  const { sets, reps } = getSetsReps(exercise, phase);
+  const ex = EX[exercise.id];
+  if (exercise.note === 'seconds') return `${sets} × ${reps}s`;
+  return `${sets} × ${reps}`;
+}
+
+// ================================================================
+//  SETUP FLOW
+// ================================================================
+let setupStep = 0;
+const setupSteps = [
+  { title: "What's your name?", subtitle: 'We\'ll personalize your program just for you' },
+  { title: 'How many days per week?', subtitle: 'Pick a schedule you can stick to consistently' },
+  { title: 'What\'s your experience level?', subtitle: 'This helps us set the right intensity' },
+  { title: 'What equipment do you have?', subtitle: 'We\'ll tailor your exercises accordingly' },
+];
+
+function renderSetupStep() {
+  const { title, subtitle } = setupSteps[setupStep];
+  document.getElementById('setup-title').textContent = title;
+  document.getElementById('setup-subtitle').textContent = subtitle;
+
+  // Update dots
+  setupSteps.forEach((_, i) => {
+    const dot = document.getElementById(`dot-${i}`);
+    dot.className = 'step-dot' + (i === setupStep ? ' active' : i < setupStep ? ' done' : '');
+  });
+
+  document.getElementById('setup-back-btn').style.display = setupStep > 0 ? '' : 'none';
+  document.getElementById('setup-next-btn').textContent = setupStep === setupSteps.length - 1 ? 'Build My Program →' : 'Continue →';
+
+  const content = document.getElementById('setup-content');
+  content.innerHTML = '';
+
+  if (setupStep === 0) {
+    const inp = document.createElement('input');
+    inp.className = 'name-input';
+    inp.type = 'text';
+    inp.placeholder = 'Enter your name...';
+    inp.value = state.name;
+    inp.autocomplete = 'given-name';
+    inp.id = 'name-input';
+    inp.oninput = () => { state.name = inp.value.trim(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') App.setupNext(); };
+    content.appendChild(inp);
+    setTimeout(() => inp.focus(), 100);
+  } else if (setupStep === 1) {
+    const opts = [
+      { val:3, icon:'🗓️', label:'3 Days / Week', desc:'Full body training — perfect for busy schedules' },
+      { val:4, icon:'💪', label:'4 Days / Week', desc:'Upper/Lower split — great balance of volume and rest' },
+      { val:5, icon:'🔥', label:'5 Days / Week', desc:'PPL + Upper/Lower — serious training frequency' },
+      { val:6, icon:'⚡', label:'6 Days / Week', desc:'Push/Pull/Legs ×2 — maximum volume and frequency' },
+    ];
+    opts.forEach(o => content.appendChild(makeOptionCard(o, state.daysPerWeek, v => { state.daysPerWeek = v; renderSetupStep(); })));
+  } else if (setupStep === 2) {
+    const opts = [
+      { val:'beginner',     icon:'🌱', label:'Beginner',     desc:'Less than 1 year of consistent training' },
+      { val:'intermediate', icon:'💪', label:'Intermediate', desc:'1–3 years of consistent training' },
+      { val:'advanced',     icon:'🏆', label:'Advanced',     desc:'3+ years, familiar with major compound lifts' },
+    ];
+    opts.forEach(o => content.appendChild(makeOptionCard(o, state.level, v => { state.level = v; renderSetupStep(); })));
+  } else if (setupStep === 3) {
+    const opts = [
+      { val:'full',        icon:'🏋️', label:'Full Gym',           desc:'Barbells, dumbbells, cables, machines — everything' },
+      { val:'barbell',     icon:'🪵', label:'Barbell + Dumbbells', desc:'Power rack and dumbbell set, no cables needed' },
+      { val:'dumbbells',   icon:'🏠', label:'Dumbbells Only',      desc:'Home gym with adjustable dumbbells' },
+      { val:'bodyweight',  icon:'🤸', label:'Bodyweight',          desc:'No equipment — bodyweight exercises only' },
+    ];
+    opts.forEach(o => content.appendChild(makeOptionCard(o, state.equipment, v => { state.equipment = v; renderSetupStep(); })));
+  }
+}
+
+function makeOptionCard(opt, selectedVal, onSelect) {
+  const card = document.createElement('div');
+  card.className = 'option-card' + (opt.val === selectedVal ? ' selected' : '');
+  card.onclick = () => onSelect(opt.val);
+  card.innerHTML = `
+    <div class="option-card-icon">${opt.icon}</div>
+    <div class="option-card-text">
+      <div class="option-card-label">${opt.label}</div>
+      <div class="option-card-desc">${opt.desc}</div>
+    </div>
+    <div class="option-card-check">✓</div>
+  `;
+  return card;
+}
+
+// ================================================================
+//  MAIN APP
+// ================================================================
+const App = {
+  showSetup() {
+    setupStep = 0;
+    showScreen('setup');
+    renderSetupStep();
+  },
+
+  setupBack() {
+    if (setupStep > 0) { setupStep--; renderSetupStep(); }
+    else showScreen('welcome');
+  },
+
+  setupNext() {
+    if (setupStep === 0) {
+      if (!state.name) {
+        const inp = document.getElementById('name-input');
+        if (inp) inp.style.borderColor = '#ef4444';
+        return;
+      }
+    }
+    if (setupStep < setupSteps.length - 1) {
+      setupStep++;
+      renderSetupStep();
+    } else {
+      App.generateProgram();
+    }
+  },
+
+  generateProgram() {
+    showScreen('generating');
+    saveState();
+    setTimeout(() => {
+      state.setupDone = true;
+      state.currentWeek = 1;
+      state.completed = {};
+      state.streak = 0;
+      saveState();
+      App.showHome();
+    }, 2000);
+  },
+
+  showHome() {
+    document.getElementById('nav-bar').classList.add('visible');
+    setActiveNav('nav-home');
+    renderHome();
+    showScreen('home');
+  },
+
+  showProgram() {
+    setActiveNav('nav-program');
+    renderProgram();
+    showScreen('program');
+  },
+
+  showProgress() {
+    setActiveNav('nav-progress');
+    renderProgress();
+    showScreen('progress');
+  },
+
+  openWorkout(week, dayIdx) {
+    renderWorkout(week, dayIdx);
+    showScreen('workout');
+  },
+
+  workoutBack() {
+    // Go back to where we came from
+    if (document.getElementById('screen-program').dataset.wasActive === 'true') {
+      App.showProgram();
+    } else {
+      App.showHome();
+    }
+  },
+
+  completeWorkout() {
+    const week = parseInt(document.getElementById('screen-workout').dataset.week);
+    const dayIdx = parseInt(document.getElementById('screen-workout').dataset.dayIdx);
+    const key = getWorkoutKey(week, dayIdx);
+    if (!state.completed[key]) state.completed[key] = {};
+    state.completed[key].done = true;
+
+    // Update streak
+    const today = new Date().toDateString();
+    if (state.lastWorkoutDate !== today) {
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      if (state.lastWorkoutDate === yesterday) {
+        state.streak = (state.streak || 0) + 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastWorkoutDate = today;
+    }
+
+    // Advance current week if all workouts for this week done
+    const tpl = getTemplate();
+    let allDone = true;
+    for (let i = 0; i < tpl.days.length; i++) {
+      if (!isWorkoutDone(week, i)) { allDone = false; break; }
+    }
+    if (allDone && week === state.currentWeek && week < 12) {
+      state.currentWeek = week + 1;
+    }
+
+    saveState();
+    showCelebrate(week, dayIdx);
+  },
+
+  closeCelebrate() {
+    document.getElementById('celebrate-overlay').classList.remove('visible');
+    App.showHome();
+  },
+
+  showReset() {
+    document.getElementById('reset-overlay').classList.add('visible');
+  },
+  closeReset() {
+    document.getElementById('reset-overlay').classList.remove('visible');
+  },
+  confirmReset() {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  },
+};
+
+// ================================================================
+//  RENDER HOME
+// ================================================================
+function renderHome() {
+  const tpl = getTemplate();
+  const phase = getPhase(state.currentWeek);
+  const phaseInfo = PHASES[phase];
+
+  // Header
+  document.getElementById('home-greeting').textContent = greet();
+  document.getElementById('home-name').textContent = state.name || 'Athlete';
+  document.getElementById('home-sub').textContent = `${state.daysPerWeek} days/week · ${tpl.split} split`;
+
+  // Week banner
+  document.getElementById('wb-week').textContent = `Week ${state.currentWeek} of 12`;
+  document.getElementById('wb-phase').textContent = `Phase ${phase+1}: ${phaseInfo.name}`;
+  const pct = Math.round((getCompletedCount() / getTotalWorkouts()) * 100);
+  document.getElementById('wb-pct').textContent = pct + '%';
+  document.getElementById('wb-bar').style.width = pct + '%';
+
+  // Today's workout
+  const todayDow = getTodayDayOfWeek();
+  const workoutDays = getWorkoutDays(state.daysPerWeek);
+  const todayWdIdx = workoutDays.indexOf(todayDow);
+  const todayContainer = document.getElementById('today-container');
+
+  if (todayWdIdx !== -1) {
+    const dayInfo = tpl.days[todayWdIdx % tpl.days.length];
+    const exercises = tpl.workouts[todayWdIdx % tpl.workouts.length];
+    const done = isWorkoutDone(state.currentWeek, todayWdIdx);
+
+    todayContainer.innerHTML = `
+      <div class="today-card">
+        <div class="today-label">TODAY · WEEK ${state.currentWeek}</div>
+        <div class="today-name">${dayInfo.name}</div>
+        <div class="today-meta">${dayInfo.focus} · ${exercises.length} exercises</div>
+        <div class="today-exercises">
+          ${exercises.slice(0,4).map(e => `
+            <div class="today-ex-row">
+              <div class="today-ex-dot"></div>
+              <span>${EX[e.id].n}</span>
+              <span style="margin-left:auto;color:var(--primary);font-weight:600;font-size:13px;">${formatSetsReps(e, phase)}</span>
+            </div>
+          `).join('')}
+          ${exercises.length > 4 ? `<div style="color:var(--muted);font-size:13px;padding-left:16px;">+ ${exercises.length-4} more exercises</div>` : ''}
+        </div>
+        ${done
+          ? `<button class="btn btn-secondary" onclick="App.openWorkout(${state.currentWeek}, ${todayWdIdx})">View Completed Workout ✓</button>`
+          : `<button class="btn btn-primary" onclick="App.openWorkout(${state.currentWeek}, ${todayWdIdx})">Start Workout →</button>`
+        }
+      </div>
+    `;
+  } else {
+    todayContainer.innerHTML = `
+      <div class="rest-card">
+        <div class="rest-icon">😌</div>
+        <div class="rest-title">Rest Day</div>
+        <div class="rest-sub">Recovery is where the gains happen.<br>Stay hydrated and get good sleep!</div>
+      </div>
+    `;
+  }
+
+  // Week days grid
+  const schedule = getWeekSchedule(state.currentWeek);
+  const todayLabel = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][todayDow];
+  document.getElementById('week-days-grid').innerHTML = schedule.map(s => {
+    if (s.isRest) {
+      return `<div class="week-day-cell rest${s.dayLabel===todayLabel?' today':''}">${s.dayLabel}<span>REST</span></div>`;
+    }
+    const done = isWorkoutDone(state.currentWeek, s.dayIdx);
+    return `<div class="week-day-cell ${done?'done':'workout'}${s.dayLabel===todayLabel?' today':''}" onclick="App.openWorkout(${state.currentWeek},${s.dayIdx})" style="cursor:pointer;">${s.dayLabel}<span>${done?'✓':s.workout.type.split(' ')[0]}</span></div>`;
+  }).join('');
+
+  // Stats
+  const totalDone = getCompletedCount();
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-value purple">${totalDone}</div>
+      <div class="stat-label">Workouts Complete</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">${state.streak || 0}🔥</div>
+      <div class="stat-label">Day Streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value purple">${state.currentWeek}</div>
+      <div class="stat-label">Current Week</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--green)">${getTotalWorkouts() - totalDone}</div>
+      <div class="stat-label">Workouts Left</div>
+    </div>
+  `;
+}
+
+// ================================================================
+//  RENDER PROGRAM
+// ================================================================
+function renderProgram() {
+  const tpl = getTemplate();
+  document.getElementById('program-sub').textContent = `${tpl.split} · ${state.daysPerWeek} days/week`;
+
+  const content = document.getElementById('program-content');
+  content.innerHTML = '';
+
+  for (let w = 1; w <= 12; w++) {
+    const phase = getPhase(w);
+    const phaseInfo = PHASES[phase];
+    const isCurrent = w === state.currentWeek;
+
+    // Count done workouts this week
+    let weekDone = 0;
+    for (let d = 0; d < state.daysPerWeek; d++) {
+      if (isWorkoutDone(w, d)) weekDone++;
+    }
+    const weekPct = Math.round((weekDone / state.daysPerWeek) * 100);
+
+    const weekRow = document.createElement('div');
+    weekRow.className = 'week-row' + (isCurrent ? ' current-week' : '') + (isCurrent ? ' expanded' : '');
+    weekRow.id = `week-row-${w}`;
+    weekRow.innerHTML = `
+      <div class="week-row-header" onclick="toggleWeekRow(${w})">
+        <div class="week-row-left">
+          <div class="week-row-num">${w}</div>
+          <div>
+            <div class="week-row-label">Week ${w}</div>
+            <div class="week-row-phase">Phase ${phase+1}: ${phaseInfo.name} · ${weekDone}/${state.daysPerWeek} done</div>
+          </div>
+        </div>
+        <div class="week-row-right">
+          ${weekDone === state.daysPerWeek ? '<span style="color:var(--green)">✓</span>' : weekDone > 0 ? `<span class="badge badge-purple">${weekPct}%</span>` : ''}
+          <div class="week-row-chevron">⌄</div>
+        </div>
+      </div>
+      <div class="week-row-days">
+        ${tpl.days.map((day, di) => {
+          const done = isWorkoutDone(w, di);
+          const exCount = tpl.workouts[di].length;
+          return `
+            <div class="day-row ${done ? 'done' : ''}" onclick="App.openWorkout(${w}, ${di}); document.getElementById('screen-program').dataset.wasActive='true'">
+              <div class="day-row-left">
+                <div class="day-row-num">Day ${di+1}</div>
+                <div class="day-row-info">
+                  <div class="day-row-name">${day.name}</div>
+                  <div class="day-row-meta">${day.focus} · ${exCount} exercises</div>
+                </div>
+              </div>
+              <div class="day-row-right">
+                <div class="day-row-check">${done ? '✓' : '›'}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    content.appendChild(weekRow);
+  }
+}
+
+function toggleWeekRow(w) {
+  const row = document.getElementById(`week-row-${w}`);
+  row.classList.toggle('expanded');
+}
+
+// ================================================================
+//  RENDER WORKOUT
+// ================================================================
+let workoutData = { week: 0, dayIdx: 0, inputs: {} };
+
+function renderWorkout(week, dayIdx) {
+  const tpl = getTemplate();
+  const phase = getPhase(week);
+  const phaseInfo = PHASES[phase];
+  const dayInfo = tpl.days[dayIdx % tpl.days.length];
+  const exercises = tpl.workouts[dayIdx % tpl.workouts.length];
+  const key = getWorkoutKey(week, dayIdx);
+  const saved = state.completed[key] || {};
+  const isAlreadyDone = !!saved.done;
+
+  document.getElementById('screen-workout').dataset.week = week;
+  document.getElementById('screen-workout').dataset.dayIdx = dayIdx;
+  document.getElementById('screen-program').dataset.wasActive = 'false';
+
+  document.getElementById('workout-title').textContent = dayInfo.name;
+  document.getElementById('workout-meta').textContent = `Week ${week} · Phase ${phase+1} · ${exercises.length} exercises`;
+
+  const phaseTag = document.getElementById('workout-phase-tag');
+  phaseTag.textContent = `Phase ${phase+1}: ${phaseInfo.name}`;
+  phaseTag.className = 'badge badge-' + ['purple','amber','pink'][phase];
+
+  workoutData = { week, dayIdx, inputs: {} };
+
+  const content = document.getElementById('workout-content');
+  content.innerHTML = '';
+
+  exercises.forEach((ex, ei) => {
+    const exInfo = EX[ex.id];
+    const { sets, reps } = getSetsReps(ex, phase);
+    const savedWeights = (saved.weights && saved.weights[ex.id]) || Array(sets).fill('');
+    const savedDone = (saved.setsLogged && saved.setsLogged[ex.id]) || Array(sets).fill(false);
+
+    const card = document.createElement('div');
+    card.className = 'exercise-card' + (savedDone.every(Boolean) ? ' completed' : '');
+    card.id = `ex-card-${ei}`;
+
+    const isSeconds = ex.note === 'seconds';
+    const weightLabel = isSeconds ? 'Time' : 'Weight';
+    const repsLabel = isSeconds ? 'Secs' : 'Reps';
+    const targetReps = isSeconds ? reps + 's' : reps;
+
+    card.innerHTML = `
+      <div class="exercise-header">
+        <div class="exercise-num">${ei+1}</div>
+        <div class="exercise-info">
+          <div class="exercise-name">${exInfo.n}</div>
+          <div class="exercise-muscles">${exInfo.m.join(' · ')}${ex.note ? ` · ${ex.note}` : ''}</div>
+        </div>
+        <div class="exercise-prescription">${formatSetsReps(ex, phase)}</div>
+      </div>
+      <button class="exercise-cue-toggle" onclick="toggleCue(${ei})">📖 Form cue</button>
+      <div class="exercise-cue" id="cue-${ei}">${exInfo.cue}</div>
+      <div class="sets-container">
+        <div class="sets-header">
+          <div class="sets-col-label">Set</div>
+          <div class="sets-col-label">${weightLabel}</div>
+          <div class="sets-col-label">${repsLabel}</div>
+          <div class="sets-col-label">✓</div>
+        </div>
+        ${Array.from({length: sets}, (_, si) => `
+          <div class="set-row" id="set-row-${ei}-${si}">
+            <div class="set-num">${si+1}</div>
+            <input class="set-input" type="number" inputmode="decimal" placeholder="${isSeconds ? '—' : 'lbs'}"
+              id="weight-${ei}-${si}" value="${savedWeights[si] || ''}"
+              onchange="saveInput(${ei},'weight',${si})"
+            >
+            <input class="set-input" type="number" inputmode="numeric" placeholder="${targetReps}"
+              id="reps-${ei}-${si}" value="${savedDone[si] ? (savedWeights[si+sets] || targetReps) : ''}"
+              onchange="saveInput(${ei},'reps',${si})"
+            >
+            <button class="set-done-btn ${savedDone[si] ? 'done' : ''}" id="setbtn-${ei}-${si}"
+              onclick="toggleSet(${ei}, ${si}, ${sets})" title="Mark set done">
+              ${savedDone[si] ? '✓' : '○'}
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    content.appendChild(card);
+  });
+
+  // Complete bar
+  const bar = document.getElementById('workout-complete-bar');
+  bar.classList.add('visible');
+  const btn = document.getElementById('complete-btn');
+  if (isAlreadyDone) {
+    btn.textContent = 'Workout Already Completed ✓';
+    btn.style.background = 'var(--card2)';
+    btn.style.color = 'var(--green)';
+    btn.style.border = '1px solid var(--green)';
+    btn.onclick = () => App.workoutBack();
+  } else {
+    btn.textContent = 'Mark Workout Complete ✓';
+    btn.style.cssText = '';
+    btn.onclick = App.completeWorkout;
+  }
+}
+
+function toggleCue(ei) {
+  const el = document.getElementById(`cue-${ei}`);
+  el.classList.toggle('visible');
+}
+
+function toggleSet(ei, si, totalSets) {
+  const btn = document.getElementById(`setbtn-${ei}-${si}`);
+  const isDone = btn.classList.contains('done');
+  btn.classList.toggle('done', !isDone);
+  btn.textContent = isDone ? '○' : '✓';
+
+  // Save to state
+  const week = parseInt(document.getElementById('screen-workout').dataset.week);
+  const dayIdx = parseInt(document.getElementById('screen-workout').dataset.dayIdx);
+  const key = getWorkoutKey(week, dayIdx);
+  if (!state.completed[key]) state.completed[key] = {};
+  const tpl = getTemplate();
+  const exercises = tpl.workouts[dayIdx % tpl.workouts.length];
+  const exId = exercises[ei].id;
+  if (!state.completed[key].setsLogged) state.completed[key].setsLogged = {};
+  if (!state.completed[key].setsLogged[exId]) {
+    state.completed[key].setsLogged[exId] = Array(totalSets).fill(false);
+  }
+  state.completed[key].setsLogged[exId][si] = !isDone;
+
+  // Check if all sets for this exercise are done
+  const allDone = state.completed[key].setsLogged[exId].every(Boolean);
+  const card = document.getElementById(`ex-card-${ei}`);
+  card.classList.toggle('completed', allDone);
+
+  saveState();
+}
+
+function saveInput(ei, type, si) {
+  const week = parseInt(document.getElementById('screen-workout').dataset.week);
+  const dayIdx = parseInt(document.getElementById('screen-workout').dataset.dayIdx);
+  const key = getWorkoutKey(week, dayIdx);
+  if (!state.completed[key]) state.completed[key] = {};
+  const tpl = getTemplate();
+  const exercises = tpl.workouts[dayIdx % tpl.workouts.length];
+  const exId = exercises[ei].id;
+  if (!state.completed[key].weights) state.completed[key].weights = {};
+  const inputId = type === 'weight' ? `weight-${ei}-${si}` : `reps-${ei}-${si}`;
+  const val = document.getElementById(inputId).value;
+  if (!state.completed[key].weights[exId]) {
+    const { sets } = getSetsReps(exercises[ei], getPhase(week));
+    state.completed[key].weights[exId] = Array(sets * 2).fill('');
+  }
+  const offset = type === 'weight' ? 0 : exercises[ei].phases[getPhase(week)][0];
+  state.completed[key].weights[exId][si + (type === 'reps' ? offset : 0)] = val;
+  saveState();
+}
+
+// ================================================================
+//  RENDER PROGRESS
+// ================================================================
+function renderProgress() {
+  const completed = getCompletedCount();
+  const total = getTotalWorkouts();
+  const pct = Math.round((completed / total) * 100);
+
+  const content = document.getElementById('progress-content');
+
+  // Recent workouts
+  const recentKeys = Object.entries(state.completed)
+    .filter(([,v]) => v.done)
+    .sort((a,b) => b[0].localeCompare(a[0]))
+    .slice(0, 5);
+
+  const recentHTML = recentKeys.length === 0
+    ? '<div style="color:var(--muted);text-align:center;padding:20px;">No workouts completed yet. Let\'s get started! 💪</div>'
+    : recentKeys.map(([k]) => {
+        const match = k.match(/w(\d+)d(\d+)/);
+        if (!match) return '';
+        const w = parseInt(match[1]);
+        const d = parseInt(match[2]);
+        const tpl = getTemplate();
+        const day = tpl.days[d % tpl.days.length];
+        return `
+          <div class="recent-item">
+            <div class="recent-icon">💪</div>
+            <div class="recent-info">
+              <div class="recent-name">${day.name}</div>
+              <div class="recent-meta">Week ${w} · ${day.focus}</div>
+            </div>
+            <div class="recent-check">✓</div>
+          </div>
+        `;
+      }).join('');
+
+  content.innerHTML = `
+    <div class="streak-card">
+      <div class="streak-icon">🔥</div>
+      <div class="streak-count">${state.streak || 0}</div>
+      <div class="streak-label">Day Streak</div>
+    </div>
+
+    <div class="card mb-16">
+      <div class="flex justify-between items-center mb-8">
+        <span class="font-600">Overall Progress</span>
+        <span class="badge badge-purple">${completed} / ${total}</span>
+      </div>
+      <div class="progress-bar" style="height:10px;border-radius:5px;">
+        <div class="progress-bar-fill" style="width:${pct}%;border-radius:5px;"></div>
+      </div>
+      <div class="mt-8 text-muted text-sm">${pct}% of your 12-week program complete</div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">3 Training Phases</div>
+    </div>
+    <div class="phase-timeline">
+      ${PHASES.map((p, pi) => {
+        const phaseWeeks = pi === 0 ? [1,2,3,4] : pi === 1 ? [5,6,7,8] : [9,10,11,12];
+        const tpl = getTemplate();
+        let phaseDone = 0, phaseTotal = 0;
+        phaseWeeks.forEach(w => {
+          for (let d = 0; d < state.daysPerWeek; d++) {
+            phaseTotal++;
+            if (isWorkoutDone(w, d)) phaseDone++;
+          }
+        });
+        const isCurrentPhase = phaseWeeks.includes(state.currentWeek);
+        return `
+          <div class="phase-item" style="${isCurrentPhase ? 'border-color:var(--primary)' : ''}">
+            <div class="phase-item-header">
+              <div class="phase-item-name">Phase ${pi+1}: ${p.name}</div>
+              <div class="phase-item-weeks">Weeks ${p.weeks}</div>
+            </div>
+            <div class="phase-item-desc">${p.desc}</div>
+            <div class="flex justify-between text-xs text-muted mb-8">
+              <span>${p.sets} per exercise</span>
+              <span>${phaseDone}/${phaseTotal} workouts</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-bar-fill" style="width:${Math.round((phaseDone/phaseTotal)*100)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Recent Workouts</div>
+    </div>
+    <div class="recent-list">
+      ${recentHTML}
+    </div>
+
+    <div class="divider"></div>
+    <div style="text-align:center;padding:16px;">
+      <button class="btn btn-ghost text-sm" onclick="App.showReset()" style="color:var(--red);">
+        Reset Program
+      </button>
+    </div>
+  `;
+}
+
+// ================================================================
+//  CELEBRATE
+// ================================================================
+function showCelebrate(week, dayIdx) {
+  const tpl = getTemplate();
+  const day = tpl.days[dayIdx % tpl.days.length];
+  const messages = [
+    ['🎉', 'Workout Complete!', 'You absolutely crushed it today!'],
+    ['🔥', 'On Fire!', 'Another one in the books. Keep it up!'],
+    ['💪', 'Beast Mode!', 'That was a great session. So proud of you!'],
+    ['⚡', 'Killing It!', 'Consistency is the secret weapon. You have it.'],
+    ['🏆', 'Champion!', `${day.name} — done and dusted. You\'re unstoppable.`],
+  ];
+  const msg = messages[Math.floor(Math.random() * messages.length)];
+  document.getElementById('celebrate-icon').textContent = msg[0];
+  document.getElementById('celebrate-title').textContent = msg[1];
+  document.getElementById('celebrate-sub').textContent = msg[2];
+  document.getElementById('celebrate-overlay').classList.add('visible');
+}
+
+// ================================================================
+//  UTIL
+// ================================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${name}`).classList.add('active');
+  // Show/hide nav
+  const showNav = ['home','program','progress'].includes(name);
+  document.getElementById('nav-bar').classList.toggle('visible', showNav);
+  // Hide complete bar if not on workout
+  if (name !== 'workout') {
+    document.getElementById('workout-complete-bar').classList.remove('visible');
+  }
+}
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ================================================================
+//  INIT
+// ================================================================
+loadState();
+if (state.setupDone) {
+  App.showHome();
+} else {
+  showScreen('welcome');
+}
+</script>
+</body>
+</html>
