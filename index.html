@@ -887,6 +887,66 @@
     .celebrate-sub { color: var(--muted); margin-bottom: 24px; }
 
     /* ============================================
+       REST TIMER
+    ============================================ */
+    .timer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.88);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .timer-overlay.visible { display: flex; }
+    .timer-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px 28px;
+      text-align: center;
+      width: 100%;
+      max-width: 300px;
+    }
+    .timer-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .timer-next { font-size: 15px; font-weight: 600; margin-bottom: 28px; color: var(--text); }
+    .timer-ring-wrap {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin: 0 auto 28px;
+    }
+    .timer-ring { width: 100%; height: 100%; }
+    .timer-count {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 54px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .timer-done-flash { color: var(--green) !important; }
+
+    /* weight suggestion */
+    .suggested-tag {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 600;
+      text-align: center;
+      margin-top: 2px;
+      opacity: 0.8;
+    }
+
+    /* ============================================
        RESET CONFIRM
     ============================================ */
     .reset-overlay {
@@ -1119,6 +1179,30 @@
       <div class="celebrate-title" id="celebrate-title">Workout Complete!</div>
       <div class="celebrate-sub" id="celebrate-sub">You crushed it today!</div>
       <button class="btn btn-primary" onclick="App.closeCelebrate()">Keep Going 💪</button>
+    </div>
+  </div>
+
+  <!-- ==================== REST TIMER ==================== -->
+  <div class="timer-overlay" id="timer-overlay">
+    <div class="timer-card">
+      <div class="timer-label">Rest Timer</div>
+      <div class="timer-next" id="timer-next">Get ready for next set</div>
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="52" fill="none" stroke="url(#timerGrad)" stroke-width="8"
+            stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"
+            id="timer-ring-fill" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s linear;"/>
+        </svg>
+        <div class="timer-count" id="timer-count">60</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="App.skipTimer()">Skip Rest</button>
     </div>
   </div>
 
@@ -1728,6 +1812,11 @@ const App = {
     App.showHome();
   },
 
+  skipTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    document.getElementById('timer-overlay').classList.remove('visible');
+  },
+
   showReset() {
     document.getElementById('reset-overlay').classList.add('visible');
   },
@@ -1950,6 +2039,10 @@ function renderWorkout(week, dayIdx) {
     const repsLabel = isSeconds ? 'Secs' : 'Reps';
     const targetReps = isSeconds ? reps + 's' : reps;
 
+    // Weight suggestion
+    const suggested = isSeconds ? null : getSuggestedWeight(ex.id);
+    const showSuggested = suggested !== null && !savedWeights.some(w => w !== '' && w !== null);
+
     card.innerHTML = `
       <div class="exercise-header">
         <div class="exercise-num">${ei+1}</div>
@@ -1968,11 +2061,15 @@ function renderWorkout(week, dayIdx) {
           <div class="sets-col-label">${repsLabel}</div>
           <div class="sets-col-label">✓</div>
         </div>
-        ${Array.from({length: sets}, (_, si) => `
+        ${Array.from({length: sets}, (_, si) => {
+          const weightVal = savedWeights[si] !== '' && savedWeights[si] != null
+            ? savedWeights[si]
+            : (suggested !== null ? suggested : '');
+          return `
           <div class="set-row" id="set-row-${ei}-${si}">
             <div class="set-num">${si+1}</div>
             <input class="set-input" type="number" inputmode="decimal" placeholder="${isSeconds ? '—' : 'lbs'}"
-              id="weight-${ei}-${si}" value="${savedWeights[si] || ''}"
+              id="weight-${ei}-${si}" value="${weightVal}"
               onchange="saveInput(${ei},'weight',${si})"
             >
             <input class="set-input" type="number" inputmode="numeric" placeholder="${targetReps}"
@@ -1984,7 +2081,9 @@ function renderWorkout(week, dayIdx) {
               ${savedDone[si] ? '✓' : '○'}
             </button>
           </div>
-        `).join('')}
+          `;
+        }).join('')}
+        ${showSuggested ? `<div class="suggested-tag">📈 Suggested weight up ${getProgressionAmount(ex.id)} lbs from last session</div>` : ''}
       </div>
     `;
     content.appendChild(card);
@@ -2015,8 +2114,9 @@ function toggleCue(ei) {
 function toggleSet(ei, si, totalSets) {
   const btn = document.getElementById(`setbtn-${ei}-${si}`);
   const isDone = btn.classList.contains('done');
-  btn.classList.toggle('done', !isDone);
-  btn.textContent = isDone ? '○' : '✓';
+  const nowDone = !isDone;
+  btn.classList.toggle('done', nowDone);
+  btn.textContent = nowDone ? '✓' : '○';
 
   // Save to state
   const week = parseInt(document.getElementById('screen-workout').dataset.week);
@@ -2025,12 +2125,13 @@ function toggleSet(ei, si, totalSets) {
   if (!state.completed[key]) state.completed[key] = {};
   const tpl = getTemplate();
   const exercises = tpl.workouts[dayIdx % tpl.workouts.length];
-  const exId = exercises[ei].id;
+  const ex = exercises[ei];
+  const exId = ex.id;
   if (!state.completed[key].setsLogged) state.completed[key].setsLogged = {};
   if (!state.completed[key].setsLogged[exId]) {
     state.completed[key].setsLogged[exId] = Array(totalSets).fill(false);
   }
-  state.completed[key].setsLogged[exId][si] = !isDone;
+  state.completed[key].setsLogged[exId][si] = nowDone;
 
   // Check if all sets for this exercise are done
   const allDone = state.completed[key].setsLogged[exId].every(Boolean);
@@ -2038,6 +2139,21 @@ function toggleSet(ei, si, totalSets) {
   card.classList.toggle('completed', allDone);
 
   saveState();
+
+  // Start rest timer when marking a set DONE (not unchecking)
+  if (nowDone && !allDone) {
+    const phase = getPhase(week);
+    const restSecs = ex.rest || 90;
+    const nextSetNum = si + 2; // next set is si+1, 1-indexed = si+2
+    const exName = EX[exId].n;
+    startRestTimer(restSecs, `Next up: ${exName} — Set ${nextSetNum}`);
+  } else if (nowDone && allDone) {
+    // Last set of this exercise — point to next exercise
+    const nextEx = exercises[ei + 1];
+    const nextLabel = nextEx ? `Next exercise: ${EX[nextEx.id].n}` : 'Great work — all sets done!';
+    const restSecs = ex.rest || 90;
+    startRestTimer(restSecs, nextLabel);
+  }
 }
 
 function saveInput(ei, type, si) {
@@ -2203,6 +2319,83 @@ function showScreen(name) {
 function setActiveNav(id) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+}
+
+// ================================================================
+//  WEIGHT PROGRESSION
+// ================================================================
+const BIG_COMPOUNDS = ['backSquat','deadlift','benchPress','bbRow','ohp','frontSquat','tBarRow','bulgSplit'];
+
+function getProgressionAmount(exId) {
+  return BIG_COMPOUNDS.includes(exId) ? 5 : 2.5;
+}
+
+function findLastWeight(exId) {
+  let bestWeek = 0, bestDay = -1, bestKey = null;
+  for (const key of Object.keys(state.completed)) {
+    const match = key.match(/w(\d+)d(\d+)/);
+    if (!match) continue;
+    const w = parseInt(match[1]), d = parseInt(match[2]);
+    const saved = state.completed[key];
+    if (!saved.weights || !saved.weights[exId]) continue;
+    const weights = saved.weights[exId];
+    if (!weights.some(v => v !== '' && v !== null && v !== undefined)) continue;
+    if (w > bestWeek || (w === bestWeek && d > bestDay)) {
+      bestWeek = w; bestDay = d; bestKey = key;
+    }
+  }
+  if (!bestKey) return null;
+  const weights = state.completed[bestKey].weights[exId];
+  const first = parseFloat(weights[0]);
+  return isNaN(first) || first <= 0 ? null : first;
+}
+
+function getSuggestedWeight(exId) {
+  const last = findLastWeight(exId);
+  if (last === null) return null;
+  return last + getProgressionAmount(exId);
+}
+
+// ================================================================
+//  REST TIMER
+// ================================================================
+let timerInterval = null;
+let timerRemaining = 0;
+let timerTotal = 0;
+const CIRCUMFERENCE = 2 * Math.PI * 52; // 326.7
+
+function startRestTimer(seconds, nextLabel) {
+  if (timerInterval) clearInterval(timerInterval);
+  timerTotal = seconds;
+  timerRemaining = seconds;
+
+  const countEl = document.getElementById('timer-count');
+  const ringEl = document.getElementById('timer-ring-fill');
+  const nextEl = document.getElementById('timer-next');
+  const overlay = document.getElementById('timer-overlay');
+
+  countEl.textContent = seconds;
+  countEl.classList.remove('timer-done-flash');
+  ringEl.style.strokeDashoffset = '0';
+  nextEl.textContent = nextLabel;
+  overlay.classList.add('visible');
+
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    if (timerRemaining <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      countEl.textContent = '0';
+      countEl.classList.add('timer-done-flash');
+      ringEl.style.strokeDashoffset = CIRCUMFERENCE;
+      if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 300]);
+      setTimeout(() => overlay.classList.remove('visible'), 800);
+      return;
+    }
+    countEl.textContent = timerRemaining;
+    const offset = CIRCUMFERENCE * (1 - timerRemaining / timerTotal);
+    ringEl.style.strokeDashoffset = offset;
+  }, 1000);
 }
 
 // ================================================================
